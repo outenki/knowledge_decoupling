@@ -97,7 +97,7 @@ def generate_core_sentence(sent, doc_id: int, unk_id: dict, id_candidates: list[
         token_lemma = token.lemma_.lower()
 
         # Replace named entities.
-        if ent_generator and (token.ent_type_ in ENT_TYPES or token_lower in unk_id):
+        if ent_generator and token.ent_type_ in ENT_TYPES:
             # for the processed NE word, get the cid from core_words_id
             # for new NE words, get a new id from id_candidates
             cid = unk_id.get(token_lower, id_candidates.pop())
@@ -142,12 +142,12 @@ def generate_core_sentence(sent, doc_id: int, unk_id: dict, id_candidates: list[
             elif unk_generator == "UNK":
                 placeholder = "UNK"
                 core_word = f"{dl}{placeholder}{dr}"
-            elif ent_generator == "ID":
+            elif unk_generator == "ID":
                 core_word = f"{dl}{cid}{dr}"
-            elif ent_generator == "RANDOM":
+            elif unk_generator == "RANDOM":
                 core_word = _random_chars()
             else:
-                raise ValueError(f"Unknow unk_generator: {ent_generator}")
+                raise ValueError(f"Unknown unk_generator: {unk_generator}")
             core_word += token.whitespace_
             unk_id[token_lower] = cid
 
@@ -162,7 +162,9 @@ def generate_core_sentence(sent, doc_id: int, unk_id: dict, id_candidates: list[
     return text, content_word_num, rp_ent_num, rp_unk_num, unk_id
 
 
-def generate_core_doc(doc, doc_id: int, config: dict, unk_id: dict = {}) -> tuple:
+def generate_core_doc(doc, doc_id: int, config: dict, unk_id: dict | None = None) -> tuple:
+    if unk_id is None:
+        unk_id = {}
     rp_ent_num = 0
     rp_unk_num = 0
     content_word_num = 0
@@ -191,13 +193,13 @@ def generate_core_doc(doc, doc_id: int, config: dict, unk_id: dict = {}) -> tupl
     return text, token_num, content_word_num, rp_ent_num, rp_unk_num, unk_id
 
 
-def generate_core_for_qa(doc_id, question: str, answer: str, aoa: dict, config: dict, unk_id: dict = {}) -> tuple:
+def generate_core_for_qa(doc_id, question: str, answer: str, aoa: dict, config: dict, unk_id: dict | None = None) -> tuple:
     global AOA
     if aoa and len(aoa) > 0:
         AOA = aoa
     core_q , core_a = question.strip(), answer.strip()
     doc_q = NLP(question.strip())
-    core_q = generate_core_doc(doc_q, doc_id, config)
+    core_q = generate_core_doc(doc_q, doc_id, config, unk_id)
     unk_id = core_q[-1]
     core_q = core_q[0]
     if core_a:

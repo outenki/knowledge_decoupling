@@ -166,11 +166,11 @@ def construct_qa(
         for c in choices:
             _, core_c , unk_id= generate_core_for_qa(qid, result["prompt"], c, AOA, core_replace_config, unk_id=unk_id) 
             choices_core.append(core_c)
-        
+
         answers = argkv.get("answers", [])
         answers_core: list = []
         for ans in answers:
-            ans_c, _, _ = generate_core_for_qa(qid, ans, "", AOA, core_replace_config) 
+            ans_c, _, _ = generate_core_for_qa(qid, ans, "", AOA, core_replace_config, unk_id=unk_id)
             answers_core.append(ans_c)
         result["context"] = context_core
         result["question"] = question_core
