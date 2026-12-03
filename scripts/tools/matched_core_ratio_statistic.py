@@ -20,8 +20,8 @@ def main():
         "replaced_ent_num",
         "replaced_unk_num"
     ])
-    # sample 100,000 samples randomly to save memory
-    dataset = dataset.shuffle(seed=42).select(range(min(100000, len(dataset))))
+    # sample 10,000 samples randomly to save memory
+    dataset = dataset.shuffle(seed=42).select(range(min(10000, len(dataset))))
     print(f"Loaded dataset with {len(dataset)} samples.")
 
     output_path = Path(dataset_path) / "matched_core_ratio.csv"
