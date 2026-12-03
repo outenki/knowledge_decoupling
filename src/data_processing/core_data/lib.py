@@ -61,6 +61,28 @@ def generate_core_sentence(sent, doc_id: int, unk_id: dict, id_candidates: list[
     rp_ent_num = 0
     rp_unk_num = 0
     content_word_num = 0
+    ENT_TYPES = (
+        # 'CARDINAL',
+        # 'ORDINAL',
+        # 'DATE',
+        # 'TIME',
+        # 'LANGUAGE',
+        # 'MONEY',
+        # 'PERCENT',
+        # 'QUANTITY',
+
+        'EVENT',
+        'FAC',
+        'GPE',
+        'LAW',
+        'LOC',
+        'NORP',
+        'ORG',
+        'PERSON',
+        'PRODUCT',
+        'WORK_OF_ART'
+    )
+    
 
     for token in sent:
         if not is_content_word(token):
@@ -75,7 +97,7 @@ def generate_core_sentence(sent, doc_id: int, unk_id: dict, id_candidates: list[
         token_lemma = token.lemma_.lower()
 
         # Replace named entities.
-        if ent_generator and (token.ent_type_ or token_lower in unk_id):
+        if ent_generator and (token.ent_type_ in ENT_TYPES or token_lower in unk_id):
             # for the processed NE word, get the cid from core_words_id
             # for new NE words, get a new id from id_candidates
             cid = unk_id.get(token_lower, id_candidates.pop())

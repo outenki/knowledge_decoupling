@@ -131,6 +131,7 @@ def read_args():
     parser.add_argument("--data-column", "-dc", type=str, choices=["text", "nonce", "core"], default="text")
     parser.add_argument("--split", "-sp", type=str, required=False, help="train/dev/test")
     parser.add_argument("--tokenize", "-t", action="store_true")
+    parser.add_argument("--mask-rnd-id", action="store_true")
     parser.add_argument("--slice", "-s", action="store_true")
     parser.add_argument("--block-size", "-bs", type=int, required=True)
     parser.add_argument( "--kept-indices", "-ki", type=str, default=None, help="Path to json file")
@@ -186,11 +187,16 @@ def ensure_tokenizer_padding(tokenizer):
     tokenizer.padding_side = "right"
 
 
-def tokenize_examples(examples, tokenizer, column_name: str, padding: bool, max_length: int, known_words: dict = {}):
+def tokenize_examples(examples, tokenizer, column_name: str, padding: bool, max_length: int, known_words: dict = {}, unknown_words: dict = {}):
+    """
+    known_words will be used to filter out tokens that are not in the known_words list.
+    If a token is not in the known_words list, its label will be set to -100 and its attention mask will be set to 0.
+    """
     ensure_tokenizer_padding(tokenizer)
+    texts = examples[column_name]
     if padding:
         result = tokenizer(
-            examples[column_name],
+            texts,
             padding="max_length",
             max_length=max_length,
             truncation=True,
@@ -204,7 +210,7 @@ def tokenize_examples(examples, tokenizer, column_name: str, padding: bool, max_
         ]
     else:
         result = tokenizer(
-            examples[column_name],
+            texts,
             padding=False,
             truncation=False,
             return_offsets_mapping=True,
@@ -225,7 +231,6 @@ def tokenize_examples(examples, tokenizer, column_name: str, padding: bool, max_
     
     all_labels = []
     all_attention_masks = []
-    texts = examples[column_name]
     for input_ids, attention_mask, offsets, text in zip(
         result["labels"],
         result["attention_mask"],
@@ -234,45 +239,38 @@ def tokenize_examples(examples, tokenizer, column_name: str, padding: bool, max_
     ):
         new_labels = input_ids.copy()
         new_attention_mask = attention_mask.copy()
-        if not known_words:
-            all_labels.append(new_labels)
-            all_attention_masks.append(new_attention_mask)
-            continue
 
-        # 找出原文中的 word
-        words = []
-        word_spans = []
-
-        for match in re.finditer(r"\S+", text):
-            word = match.group()
-            start = match.start()
-            end = match.end()
-            words.append(word)
-            word_spans.append((start, end))
-
-        for token_idx, (token_start, token_end) in enumerate(offsets):
-            # special token 通常 offset=(0, 0)
-            if token_start == token_end:
-                continue
-
-            # 找到这个 subword 属于哪个 word
-            for word, (word_start, word_end) in zip(words, word_spans):
-                overlap = (
-                    token_start < word_end
-                    and token_end > word_start
+        if known_words or unknown_words:
+            word_spans = [
+                (
+                    match.start(),
+                    match.end(),
+                    match.group().strip(string.punctuation).lower(),
                 )
+                for match in re.finditer(r"\S+", text)
+            ]
 
-                if overlap:
-                    # stripped_word: str = re.sub(r'[^a-zA-Z]', '', word).lower()
-                    stripped_word = word.strip(string.punctuation).lower()
-                    token_text = text[token_start:token_end]
-                    # check if the token contains any alphabetic characters
-                    is_token_containing_alpha = re.search(r'[a-zA-Z]', token_text) is not None
-                    # check if the stripped word is not empty and not in known_words
-                    word_not_in_known_words = stripped_word and stripped_word not in known_words
-                    if is_token_containing_alpha and word_not_in_known_words:
-                        # token_str = tokenizer.decode([input_ids[token_idx]])
-                        # print(f"token: '{token_str}', word: '{word}', stripped_word: '{stripped_word}' not in known_words")
+            for token_idx, (token_start, token_end) in enumerate(offsets):
+                if token_start == token_end:
+                    continue
+
+                token_text = text[token_start:token_end]
+                normalized_token = token_text.strip().lower()
+                if normalized_token in unknown_words:
+                    new_labels[token_idx] = -100
+                    new_attention_mask[token_idx] = 0
+                    continue
+
+                for word_start, word_end, normalized_word in word_spans:
+                    if token_start >= word_end or token_end <= word_start:
+                        continue
+
+                    if normalized_word in unknown_words or (
+                        known_words
+                        and normalized_word
+                        and normalized_word not in known_words
+                        and re.search(r"[a-zA-Z]", token_text)
+                    ):
                         new_labels[token_idx] = -100
                         new_attention_mask[token_idx] = 0
                     break
@@ -323,7 +321,6 @@ def main():
 
     print(">>> Loading data ...")
     datasets = load_custom_dataset(args.data_path, args.data_type, args.load_from)
-    # import ipdb; ipdb.set_trace()
     if isinstance(datasets, dict):
         dataset = datasets[args.split]
     else:
@@ -356,11 +353,14 @@ def main():
             padding = False
         
         known_words = {}
+        unknown_words = {}
         if args.aoa:
             with open(args.aoa, "r") as f:
                 known_words = load_aoa(f, AOA_THRESHOLD)
             for word in CONTRACTIONS:
                 known_words[word.lower()] = "0.0"  # Add contractions to known words with a dummy AoA value
+        if args.mask_rnd_id:
+            unknown_words = {f"<{i}>": "100.0" for i in range(10000)}
 
         map_func = partial(
             tokenize_examples,
@@ -368,7 +368,8 @@ def main():
             column_name=args.data_column,
             padding=padding,
             max_length=args.block_size,
-            known_words=known_words
+            known_words=known_words,
+            unknown_words=unknown_words
         )
         tokenized_dataset = dataset.map(
             map_func,

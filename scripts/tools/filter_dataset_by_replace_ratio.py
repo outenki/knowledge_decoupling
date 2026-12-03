@@ -8,7 +8,7 @@ from datasets import load_from_disk
 CPU_NUM: int = min(8, multiprocessing.cpu_count())
 
 def filter(example) -> bool:
-    ent_num = example["replaced_ne_num"] 
+    ent_num = example["replaced_ent_num"] 
     unk_num = example["replaced_unk_num"] 
     token_num = example["token_num"] 
     replace_ratio = (ent_num + unk_num) / token_num
