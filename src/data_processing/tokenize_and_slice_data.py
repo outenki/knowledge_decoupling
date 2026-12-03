@@ -228,7 +228,7 @@ def tokenize_examples(examples, tokenizer, column_name: str, padding: bool, max_
                 for mask in result["attention_mask"]
             ]
         result["labels"] = [ids[:] for ids in result["input_ids"]]
-    
+
     all_labels = []
     all_attention_masks = []
     for input_ids, attention_mask, offsets, text in zip(

@@ -11,7 +11,6 @@ from src.data_processing.core_data.lib import generate_core_dataset, replace_col
 
 
 def read_args():
-    
     parser = argparse.ArgumentParser()
     parser.add_argument('--dataset', '-d', dest='dataset', type=str, help='Dataset path to load from.')
     parser.add_argument('--columns', '-c', dest='columns', type=str, nargs='+', help='Column names to process.')

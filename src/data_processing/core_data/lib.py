@@ -82,7 +82,7 @@ def generate_core_sentence(sent, doc_id: int, unk_id: dict, id_candidates: list[
         'PRODUCT',
         'WORK_OF_ART'
     )
-    
+
 
     for token in sent:
         if not is_content_word(token):
