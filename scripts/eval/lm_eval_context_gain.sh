@@ -10,7 +10,7 @@ MODEL_PATH=$1
 # SFT_PATH=$MODEL_PATH-sft_squadv2_train
 # TASK=squadv2_context_gain
 # cd $SFT_PATH
-# echo 
+# echo
 # echo ">>> Evaluating $TASK for: $SFT_PATH"
 # uv run accelerate launch -m lm_eval \
 #     --model hf \
