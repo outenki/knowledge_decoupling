@@ -164,7 +164,7 @@ SFT_TRAINING_PATH=$PROJECT_BASE_PATH/data/sft
 # echo ">>> squadv2_rnd_id_count"
 # uv run python generate_qa_data.py \
 #     -dn squadv2 \
-#     -o $OUTPUT_PATH/jsonl/squadv2_rnd_id_count \
+#     -o $OUTPUT_PATH/jsonl/squadv2_rnd_id_fixed \
 #     --core-replace \
 #     --core-count \
 #     --aoa $PROJECT_BASE_PATH/data/AOA/aoa.csv \

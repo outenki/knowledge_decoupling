@@ -10,7 +10,7 @@
 # data_name=trivia_qa_rc
 # data_name=google/boolq
 data_name=test_new
-dataset=/home/pj24001974/ku50001571/projects/knowledge_decoupling/data/SmolLM2-135M-20B/core_rnd_id/parts/part_10
+dataset=/home/pj24001974/ku50001571/projects/knowledge_decoupling/data/SmolLM2-135M-20B/core_rnd_id/parts/part_0
 echo ">>> processing $dataset"
 uv run generate_core_data.py \
     --dataset  $dataset \
@@ -21,8 +21,8 @@ uv run generate_core_data.py \
     --core-delimiter "<>" \
     --ent-generator "ID" \
     --unk-generator "ID" \
-    --limit 100
-    # --multi-process \
+    --limit 100000 \
+    --multi-process
 
 # echo ">>> Generating $data_name datasetdict"
 # uv run $PROJECT_BASE_PATH/scripts/tools/create_datadict.py \

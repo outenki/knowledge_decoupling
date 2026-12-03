@@ -66,11 +66,11 @@ def generate_core_sentence(sent, doc_id: int, unk_id: dict, id_candidates: list[
         # 'ORDINAL',
         # 'DATE',
         # 'TIME',
-        # 'LANGUAGE',
         # 'MONEY',
         # 'PERCENT',
         # 'QUANTITY',
 
+        'LANGUAGE',
         'EVENT',
         'FAC',
         'GPE',
