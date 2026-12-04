@@ -105,7 +105,7 @@ def generate_core_sentence(sent, doc_id: int, unk_id: dict, id_candidates: list[
             assert len(id_candidates) > 0, "id_candidates is empty, please check the code."
             if ent_generator == "NONE":
                 core_word = token.text
-            if ent_generator == "TAG_ID":
+            elif ent_generator == "TAG_ID":
                 placeholder = token.ent_type_.upper()
                 core_word = f"{dl}{placeholder}-{doc_id}-{cid}{dr}"
             elif ent_generator == "ENT_ID":
@@ -133,7 +133,7 @@ def generate_core_sentence(sent, doc_id: int, unk_id: dict, id_candidates: list[
             id_candidates.insert(0, cid)  # put the used id back to the front of the list
             if unk_generator == "NONE":
                 core_word = token.text
-            if unk_generator == "UNK_ID":
+            elif unk_generator == "UNK_ID":
                 placeholder = "UNK"
                 core_word = f"{dl}{placeholder}-{doc_id}-{cid}{dr}"
             elif unk_generator == "UNK_TAG_ID":

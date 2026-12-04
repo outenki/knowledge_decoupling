@@ -1393,6 +1393,7 @@ if args.aoa:
     AOA = load_aoa(args.aoa, args.aoa_threshold)
 
 assert isinstance(dataset_dict, dict)
+print(f"Loaded dataset {args.data_name} with splits: {list(dataset_dict.keys())}")
 for split, dataset in dataset_dict.items():
     if args.split and args.split != split:
         continue

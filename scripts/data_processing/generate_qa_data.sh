@@ -466,7 +466,11 @@ echo ">>> popqa_core_count"
 uv run python generate_qa_data.py \
     -dn popqa \
     --core-count \
-    -o $OUTPUT_PATH/popqa_core_count \
+    --aoa $PROJECT_BASE_PATH/data/AOA/aoa.csv \
+    -at 10 \
+    -o $OUTPUT_PATH/popqa_core_count_mask \
+    --ent-generator "NONE" \
+    --unk-generator "ID" \
     -ot jsonl
 
 # echo ">>> redirect_qa"
@@ -475,8 +479,30 @@ uv run python generate_qa_data.py \
 #     -o $OUTPUT_PATH/redirect_qa \
 #     -ot jsonl
 
+echo ">>> redirect_qa_core_count"
+uv run python generate_qa_data.py \
+    -dn redirect_qa \
+    --core-count \
+    --aoa $PROJECT_BASE_PATH/data/AOA/aoa.csv \
+    -at 10 \
+    -o $OUTPUT_PATH/redirect_qa_core_count_mask \
+    --ent-generator "NONE" \
+    --unk-generator "ID" \
+    -ot jsonl
+
 # echo ">>> qasc"
 # uv run python generate_qa_data.py \
 #     -dn qasc \
 #     -o $OUTPUT_PATH/qasc \
 #     -ot jsonl
+
+echo ">>> qasc_core_count"
+uv run python generate_qa_data.py \
+    -dn qasc \
+    --core-count \
+    --aoa $PROJECT_BASE_PATH/data/AOA/aoa.csv \
+    -at 10 \
+    -o $OUTPUT_PATH/qasc_core_count_mask \
+    --ent-generator "NONE" \
+    --unk-generator "ID" \
+    -ot jsonl
