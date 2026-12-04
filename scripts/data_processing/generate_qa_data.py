@@ -151,12 +151,47 @@ def construct_qa(
                 raise ValueError(f"Failed to lower result: result")
 
     if core_replace_config["count"]:
-        prompt_core  = generate_core_for_texts([result["prompt"]], multi_process=False, lower_text=False, config=core_replace_config, aoa=AOA)
+        # Keep the existing prompt-level metrics for downstream consumers.
+        prompt_core = generate_core_for_texts(
+            [result["prompt"]], multi_process=False, lower_text=False,
+            config=core_replace_config, aoa=AOA
+        )
         result["token_num"] = prompt_core["token_num"][0]
         result["content_words_num"] = prompt_core["content_words_num"][0]
         result["replaced_ent_num"] = prompt_core["replaced_ent_num"][0]
         result["replaced_unk_num"] = prompt_core["replaced_unk_num"][0]
-        result["replaced_total_num"] = prompt_core["replaced_unk_num"][0] + prompt_core["replaced_ent_num"][0]
+        result["replaced_total_num"] = (
+            prompt_core["replaced_ent_num"][0] + prompt_core["replaced_unk_num"][0]
+        )
+
+        question_core = generate_core_for_texts(
+            [result["question"]], multi_process=False, lower_text=False,
+            config=core_replace_config, aoa=AOA
+        )
+        result["question_token_num"] = question_core["token_num"][0]
+        result["question_content_words_num"] = question_core["content_words_num"][0]
+        result["question_replaced_ent_num"] = question_core["replaced_ent_num"][0]
+        result["question_replaced_unk_num"] = question_core["replaced_unk_num"][0]
+        result["question_replaced_total_num"] = (
+            question_core["replaced_ent_num"][0] + question_core["replaced_unk_num"][0]
+        )
+
+        answer_texts = argkv.get("answers") or [result["answer"]]
+        answer_texts = [answer for answer in answer_texts if answer]
+        if answer_texts:
+            answer_core = generate_core_for_texts(
+                answer_texts, multi_process=False, lower_text=False,
+                config=core_replace_config, aoa=AOA
+            )
+            answer_count = len(answer_core["token_num"])
+            if answer_count:
+                result["answer_token_num"] = sum(answer_core["token_num"]) / answer_count
+                result["answer_content_words_num"] = sum(answer_core["content_words_num"]) / answer_count
+                result["answer_replaced_ent_num"] = sum(answer_core["replaced_ent_num"]) / answer_count
+                result["answer_replaced_unk_num"] = sum(answer_core["replaced_unk_num"]) / answer_count
+                result["answer_replaced_total_num"] = (
+                    result["answer_replaced_ent_num"] + result["answer_replaced_unk_num"]
+                )
 
     if core_replace_config["replace"] and core_replace_config["ent_generator"] != "NONE" and core_replace_config["unk_generator"] != "NONE":
         context_core, _ , unk_id= generate_core_for_qa(qid, result["context"], "", AOA, core_replace_config)
@@ -1356,7 +1391,7 @@ else:
 AOA = {}
 if args.aoa:
     AOA = load_aoa(args.aoa, args.aoa_threshold)
-    
+
 assert isinstance(dataset_dict, dict)
 for split, dataset in dataset_dict.items():
     if args.split and args.split != split:

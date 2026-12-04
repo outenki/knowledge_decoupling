@@ -462,11 +462,18 @@ SFT_TRAINING_PATH=$PROJECT_BASE_PATH/data/sft
 #     -o $OUTPUT_PATH/popqa \
 #     -ot jsonl
 
-echo ">>> redirect_qa"
+echo ">>> popqa_core_count"
 uv run python generate_qa_data.py \
-    -dn redirect_qa \
-    -o $OUTPUT_PATH/redirect_qa \
+    -dn popqa \
+    --core-count \
+    -o $OUTPUT_PATH/popqa_core_count \
     -ot jsonl
+
+# echo ">>> redirect_qa"
+# uv run python generate_qa_data.py \
+#     -dn redirect_qa \
+#     -o $OUTPUT_PATH/redirect_qa \
+#     -ot jsonl
 
 # echo ">>> qasc"
 # uv run python generate_qa_data.py \
