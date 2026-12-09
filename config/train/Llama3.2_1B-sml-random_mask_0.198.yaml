@@ -1,0 +1,14 @@
+defaults:
+  - _base/llama3_2_1b
+  - _self_
+
+data:
+  name: SmolLM2-135M-20B-sml_random_mask_0.198-bs4096
+
+wandb:
+  group: Llama-3.2-1B-sml
+  tags:
+    - train
+    - Llama-3.2-1B
+    - sml_random_mask
+    - bs4096

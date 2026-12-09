@@ -5,22 +5,24 @@ BLOCK_SIZE=4096
 
 PROJECT_BASE_PATH="${PROJECT_BASE_PATH:-$HOME/projects/knowledge_decoupling}"
 DATA_NAME="SmolLM2-135M-20B"
-DATA_PATH=$PROJECT_BASE_PATH/data/$DATA_NAME/
-OUTPUT_PATH=$PROJECT_BASE_PATH/input/tokenized/$TOKENIZER/train/parts/$DATA_NAME-sml_mask_rnd_id-bs$BLOCK_SIZE
+DATA_PATH=$PROJECT_BASE_PATH/data/$DATA_NAME/core_rnd_id/parts/part_$PART
+MASK_MODE="RANDOM"
+MASK_RATIO=0.198
+OUTPUT_PATH=$PROJECT_BASE_PATH/input/tokenized/$TOKENIZER/train/parts/$DATA_NAME-sml_random_mask_$MASK_RATIO-bs$BLOCK_SIZE
+
 
 start_time=$(date +"%s")
 echo "start time: $(date -d @$start_time +"%D %T")"
 
 echo
-echo "====== tokenizing part$PART (from $START to $END) ======"
+echo "====== tokenizing part_$PART ======"
 uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer $TOKENIZER \
-    --mask-mode RND_ID \
-    --rnd-id-range 10000 \
+    --mask-mode $MASK_MODE \
+    --mask-ratio $MASK_RATIO \
     -dp $DATA_PATH \
     -lf local \
-    -dc core \
-    --limit 5 \
+    -dc text \
     -s \
     -bs $BLOCK_SIZE \
     -t \
