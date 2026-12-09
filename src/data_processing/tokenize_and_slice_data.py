@@ -5,6 +5,8 @@ from pathlib import Path
 import json
 import re
 import string
+import hashlib
+import random
 
 from transformers import AutoTokenizer
 
@@ -131,11 +133,26 @@ def read_args():
     parser.add_argument("--data-column", "-dc", type=str, choices=["text", "nonce", "core"], default="text")
     parser.add_argument("--split", "-sp", type=str, required=False, help="train/dev/test")
     parser.add_argument("--tokenize", "-t", action="store_true")
-    parser.add_argument("--mask-rnd-id", action="store_true")
+    parser.add_argument(
+        "--mask-mode", type=str.upper, choices=["NONE", "AOA", "RND_ID", "RANDOM"],
+        default="NONE", help="Masking mode: NONE (tokenize only), AOA, RND_ID, or RANDOM."
+    )
     parser.add_argument("--slice", "-s", action="store_true")
     parser.add_argument("--block-size", "-bs", type=int, required=True)
     parser.add_argument( "--kept-indices", "-ki", type=str, default=None, help="Path to json file")
     parser.add_argument( "--aoa", "-aoa", type=str, default=None, help="Path to aoa csv file")
+    parser.add_argument(
+        "--rnd-id-range", type=int, default=None,
+        help="Mask RND_ID placeholders from <0> up to <N-1>; valid range is 1..10000."
+    )
+    parser.add_argument(
+        "--mask-ratio", type=float, default=None,
+        help="Fraction of tokens to mask in RANDOM mode, from 0.0 to 1.0."
+    )
+    parser.add_argument(
+        "--random-seed", "--mask-seed", dest="random_seed", type=int, default=42,
+        help="Seed for reproducible RANDOM masking."
+    )
     parser.add_argument(
         '--start-from', '-sf', dest='start_from', type=int, default=0, required=False,
         help='Start offset before shuffling.'
@@ -157,10 +174,6 @@ def read_args():
         help="Batch size for grouping tokens into fixed-size blocks."
     )
     parser.add_argument(
-        "--shuffle-seed", type=int, default=42,
-        help="Shuffle seed applied after slicing."
-    )
-    parser.add_argument(
         "--shuffle", action="store_true",
         help="Shuffle after slicing."
     )
@@ -179,6 +192,20 @@ def validate_args(args):
         raise ValueError("--tokenize-batch-size must be a positive integer.")
     if args.slice_batch_size <= 0:
         raise ValueError("--slice-batch-size must be a positive integer.")
+    if args.mask_mode == "AOA" and not args.aoa:
+        raise ValueError("--aoa is required when --mask-mode AOA is selected.")
+    if args.mask_mode == "AOA" and not Path(args.aoa).is_file():
+        raise ValueError(f"AOA file does not exist: {args.aoa}")
+    if args.mask_mode == "RND_ID":
+        if args.rnd_id_range is None:
+            raise ValueError("--rnd-id-range is required when --mask-mode RND_ID is selected.")
+        if not 1 <= args.rnd_id_range <= 10000:
+            raise ValueError("--rnd-id-range must be between 1 and 10000.")
+    if args.mask_mode == "RANDOM":
+        if args.mask_ratio is None:
+            raise ValueError("--mask-ratio is required when --mask-mode RANDOM is selected.")
+        if not 0.0 <= args.mask_ratio <= 1.0:
+            raise ValueError("--mask-ratio must be between 0.0 and 1.0.")
 
 
 def ensure_tokenizer_padding(tokenizer):
@@ -187,12 +214,19 @@ def ensure_tokenizer_padding(tokenizer):
     tokenizer.padding_side = "right"
 
 
-def tokenize_examples(examples, tokenizer, column_name: str, padding: bool, max_length: int, known_words: dict = {}, unknown_words: dict = {}):
+def tokenize_examples(
+    examples, tokenizer, column_name: str, padding: bool, max_length: int,
+    mask_mode: str = "NONE", known_words: dict | None = None,
+    unknown_words: dict | None = None, mask_ratio: float | None = None,
+    random_seed: int = 42,
+):
     """
     known_words will be used to filter out tokens that are not in the known_words list.
     If a token is not in the known_words list, its label will be set to -100 and its attention mask will be set to 0.
     """
     ensure_tokenizer_padding(tokenizer)
+    known_words = known_words or {}
+    unknown_words = unknown_words or {}
     texts = examples[column_name]
     if padding:
         result = tokenizer(
@@ -235,12 +269,36 @@ def tokenize_examples(examples, tokenizer, column_name: str, padding: bool, max_
         result["labels"],
         result["attention_mask"],
         result["offset_mapping"],
-        texts 
+        texts
     ):
         new_labels = input_ids.copy()
         new_attention_mask = attention_mask.copy()
 
-        if known_words or unknown_words:
+        if mask_mode == "RANDOM":
+            candidate_indices = [
+                i for i, (start, end) in enumerate(offsets)
+                if start != end and i < len(new_labels)
+            ]
+            rng_seed = int.from_bytes(
+                hashlib.sha256(f"{random_seed}\0{text}".encode("utf-8")).digest()[:8],
+                "big",
+            )
+            rng = random.Random(rng_seed)
+            mask_count = int(len(candidate_indices) * (mask_ratio or 0.0) + 0.5)
+            for token_idx in rng.sample(candidate_indices, min(mask_count, len(candidate_indices))):
+                new_labels[token_idx] = -100
+                new_attention_mask[token_idx] = 0
+
+        elif mask_mode == "RND_ID":
+            for token_idx, (token_start, token_end) in enumerate(offsets):
+                if token_start == token_end:
+                    continue
+                normalized_token = text[token_start:token_end].strip().lower()
+                if normalized_token in unknown_words:
+                    new_labels[token_idx] = -100
+                    new_attention_mask[token_idx] = 0
+
+        elif mask_mode == "AOA":
             word_spans = [
                 (
                     match.start(),
@@ -255,17 +313,12 @@ def tokenize_examples(examples, tokenizer, column_name: str, padding: bool, max_
                     continue
 
                 token_text = text[token_start:token_end]
-                normalized_token = token_text.strip().lower()
-                if normalized_token in unknown_words:
-                    new_labels[token_idx] = -100
-                    new_attention_mask[token_idx] = 0
-                    continue
 
                 for word_start, word_end, normalized_word in word_spans:
                     if token_start >= word_end or token_end <= word_start:
                         continue
 
-                    if normalized_word in unknown_words or (
+                    if (
                         known_words
                         and normalized_word
                         and normalized_word not in known_words
@@ -337,7 +390,7 @@ def main():
         print(f"  -> Dataset size after filtering: {len(dataset)}")
 
     dataset = slice_dataset(dataset, args.start_from, args.data_limit)
-    dataset = maybe_shuffle_dataset(dataset, shuffle=args.shuffle, seed=args.shuffle_seed)
+    dataset = maybe_shuffle_dataset(dataset, shuffle=args.shuffle, seed=args.random_seed)
 
     # === TOKENIZATION ===
     tokenized_dataset = dataset
@@ -351,16 +404,16 @@ def main():
         padding = True
         if args.slice:
             padding = False
-        
+
         known_words = {}
         unknown_words = {}
-        if args.aoa:
+        if args.mask_mode == "AOA":
             with open(args.aoa, "r") as f:
                 known_words = load_aoa(f, AOA_THRESHOLD)
             for word in CONTRACTIONS:
                 known_words[word.lower()] = "0.0"  # Add contractions to known words with a dummy AoA value
-        if args.mask_rnd_id:
-            unknown_words = {f"<{i}>": "100.0" for i in range(10000)}
+        elif args.mask_mode == "RND_ID":
+            unknown_words = {f"<{i}>": "100.0" for i in range(args.rnd_id_range)}
 
         map_func = partial(
             tokenize_examples,
@@ -368,8 +421,11 @@ def main():
             column_name=args.data_column,
             padding=padding,
             max_length=args.block_size,
+            mask_mode=args.mask_mode,
             known_words=known_words,
-            unknown_words=unknown_words
+            unknown_words=unknown_words,
+            mask_ratio=args.mask_ratio,
+            random_seed=args.random_seed,
         )
         tokenized_dataset = dataset.map(
             map_func,

@@ -52,7 +52,8 @@ do
         --tokenizer $TOKENIZER \
         -dp $PART_PATH \
         -dc "core" \
-        --mask-rnd-id \
+        --mask-mode RND_ID \
+        --rnd-id-range 10000 \
         -lf local \
         -sp train \
         -s \

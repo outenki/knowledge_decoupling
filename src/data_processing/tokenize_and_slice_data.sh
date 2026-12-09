@@ -16,7 +16,8 @@ OUTPUT_PATH=$PROJECT_BASE_PATH/input/tokenized/$TOKENIZER/test/
 echo
 uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer $TOKENIZER \
-    --mask-rnd-id \
+    --mask-mode RND_ID \
+    --rnd-id-range 10000 \
     -dp $DATA_PATH \
     -lf local \
     -dc core \
