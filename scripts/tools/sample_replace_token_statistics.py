@@ -8,6 +8,8 @@ import statistics
 from pathlib import Path
 from typing import Any
 
+from tqdm import tqdm
+
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
     rows = []
@@ -62,7 +64,7 @@ def summarize(rows: list[dict[str, Any]], sample_size: int, seed: int) -> dict[s
     replaced_ratios = []
     required_fields = ("token_num", "replaced_ent_num", "replaced_unk_num")
 
-    for index, row in enumerate(selected):
+    for index, row in enumerate(tqdm(selected, desc="Calculating statistics", unit="samples")):
         missing = [field for field in required_fields if field not in row]
         if missing:
             raise ValueError(f"Sample #{index} is missing fields: {', '.join(missing)}")
