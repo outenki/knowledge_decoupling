@@ -103,6 +103,7 @@ def main() -> None:
     parser.add_argument("--random-seed", type=int, default=42, help="Seed used to select samples")
     args = parser.parse_args()
 
+    print(f"Loading dataset rows")
     rows = load_dataset_rows(args.dataset, args.split)
     result = summarize(rows, args.num_samples, args.random_seed)
     print(f"Dataset: {args.dataset}")
