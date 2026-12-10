@@ -5,7 +5,7 @@ BLOCK_SIZE=4096
 PROJECT_BASE_PATH="${PROJECT_BASE_PATH:-$HOME/projects/knowledge_decoupling}"
 DATA_NAME=clasheval
 # DATA_PATH=/home/pj24001974/ku50001571/projects/knowledge_decoupling/input/evaluate_data/dataset/$DATA_NAME/test
-DATA_PATH=/home/pj24001974/ku50001571/projects/knowledge_decoupling/data/SmolLM2-135M-20B/core_rnd_id/parts/part_10
+DATA_PATH=/home/pj24001974/ku50001571/projects/knowledge_decoupling/data/SmolLM2-135M-20B/core_rnd_id/parts/part_0
 AOA_PATH=$PROJECT_BASE_PATH/data/AOA/aoa.csv
 
 start_time=$(date +"%s")
@@ -16,14 +16,12 @@ OUTPUT_PATH=$PROJECT_BASE_PATH/input/tokenized/$TOKENIZER/test/
 echo
 uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer $TOKENIZER \
-    --mask-mode RND_ID \
-    --rnd-id-range 10000 \
+    --mask-mode AOA \
+    -aoa $AOA_PATH \
     -dp $DATA_PATH \
     -lf local \
     -dc core \
-    -l 5 \
-    -s \
-    -bs $BLOCK_SIZE \
+    -l 100000 \
     -t \
     -o $OUTPUT_PATH
 

@@ -265,6 +265,9 @@ def tokenize_examples(
 
     all_labels = []
     all_attention_masks = []
+    token_nums = []
+    masked_token_nums = []
+    masked_token_ratios = []
     for input_ids, attention_mask, offsets, text in zip(
         result["labels"],
         result["attention_mask"],
@@ -273,6 +276,7 @@ def tokenize_examples(
     ):
         new_labels = input_ids.copy()
         new_attention_mask = attention_mask.copy()
+        original_attention_mask = attention_mask.copy()
 
         if mask_mode == "RANDOM":
             candidate_indices = [
@@ -330,9 +334,22 @@ def tokenize_examples(
 
         all_labels.append(new_labels)
         all_attention_masks.append(new_attention_mask)
+        if mask_mode != "NONE":
+            token_num = sum(original_attention_mask)
+            masked_token_num = sum(
+                original_mask == 1 and updated_mask == 0
+                for original_mask, updated_mask in zip(original_attention_mask, new_attention_mask)
+            )
+            token_nums.append(token_num)
+            masked_token_nums.append(masked_token_num)
+            masked_token_ratios.append(masked_token_num / token_num if token_num else 0.0)
 
     result["labels"] = all_labels
     result["attention_mask"] = all_attention_masks
+    if mask_mode != "NONE":
+        result["token_num"] = token_nums
+        result["masked_token_num"] = masked_token_nums
+        result["masked_token_ratio"] = masked_token_ratios
     del result["offset_mapping"]
     return result
 
@@ -359,10 +376,59 @@ def chunk_texts_to_blocks(examples, block_size: int):
         for i in range(0, total_length, block_size)
     ]
 
-    return {
+    result = {
         "input_ids": input_blocks,
         "attention_mask": attention_mask_blocks,
         "labels": label_blocks,
+    }
+    if "masked_token_num" in examples:
+        token_num_blocks = [len(block) for block in input_blocks]
+        masked_token_num_blocks = [
+            sum(label == -100 for label in block)
+            for block in label_blocks
+        ]
+        result["token_num"] = token_num_blocks
+        result["masked_token_num"] = masked_token_num_blocks
+        result["masked_token_ratio"] = [
+            masked / token_num if token_num else 0.0
+            for masked, token_num in zip(masked_token_num_blocks, token_num_blocks)
+        ]
+    return result
+
+
+def summarize_masking_metrics(dataset, batch_size: int = 8192) -> dict[str, float]:
+    count = 0
+    token_num_sum = 0.0
+    masked_token_num_sum = 0.0
+    ratio_mean = 0.0
+    ratio_m2 = 0.0
+
+    for batch in dataset.iter(batch_size=batch_size):
+        for token_num, masked_token_num, masked_token_ratio in zip(
+            batch["token_num"],
+            batch["masked_token_num"],
+            batch["masked_token_ratio"],
+        ):
+            count += 1
+            token_num_sum += token_num
+            masked_token_num_sum += masked_token_num
+            delta = masked_token_ratio - ratio_mean
+            ratio_mean += delta / count
+            ratio_m2 += delta * (masked_token_ratio - ratio_mean)
+
+    if count == 0:
+        return {
+            "token_num_mean": 0.0,
+            "masked_token_num_mean": 0.0,
+            "masked_token_ratio_mean": 0.0,
+            "masked_token_ratio_std": 0.0,
+        }
+
+    return {
+        "token_num_mean": token_num_sum / count,
+        "masked_token_num_mean": masked_token_num_sum / count,
+        "masked_token_ratio_mean": ratio_mean,
+        "masked_token_ratio_std": (ratio_m2 / count) ** 0.5,
     }
 
 
@@ -461,6 +527,15 @@ def main():
         bin_path = output_path
         print(f"  -> Save to: {bin_path}")
         lm_dataset.save_to_disk(str(bin_path))
+
+    if args.tokenize and args.mask_mode != "NONE":
+        metrics_dataset = lm_dataset if args.slice else tokenized_dataset
+        metrics = summarize_masking_metrics(metrics_dataset)
+        print("Masking statistics (means over samples/blocks):")
+        print(f"  token_num_mean: {metrics['token_num_mean']:.6f}")
+        print(f"  masked_token_num_mean: {metrics['masked_token_num_mean']:.6f}")
+        print(f"  masked_token_ratio_mean: {metrics['masked_token_ratio_mean']:.6f}")
+        print(f"  masked_token_ratio_std: {metrics['masked_token_ratio_std']:.6f}")
 
     print("✅ Done！")
 
