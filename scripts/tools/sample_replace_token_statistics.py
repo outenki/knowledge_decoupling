@@ -10,6 +10,8 @@ from typing import Any
 
 from tqdm import tqdm
 
+STAT_COLUMNS = ("token_num", "replaced_ent_num", "replaced_unk_num")
+
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
     rows = []
@@ -18,7 +20,8 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
             if not line.strip():
                 continue
             try:
-                rows.append(json.loads(line))
+                row = json.loads(line)
+                rows.append({key: row[key] for key in STAT_COLUMNS if key in row})
             except json.JSONDecodeError as exc:
                 raise ValueError(f"Invalid JSON in {path}:{line_number}: {exc}") from exc
     return rows
@@ -36,6 +39,7 @@ def load_dataset_rows(path: Path, split: str | None) -> list[dict[str, Any]]:
     from datasets import DatasetDict, load_from_disk
 
     dataset = load_from_disk(str(path))
+    print(f"Loaded dataset from {path} with splits: {list(dataset)}")
     if isinstance(dataset, DatasetDict):
         if split:
             if split not in dataset:
@@ -47,6 +51,10 @@ def load_dataset_rows(path: Path, split: str | None) -> list[dict[str, Any]]:
             raise ValueError(
                 f"Dataset has multiple splits {list(dataset)}; select one with --split."
             )
+    print(f"Dataset contains {len(dataset)} rows.")
+    dataset = dataset.select_columns(
+        [column for column in STAT_COLUMNS if column in dataset.column_names]
+    )
     return [dataset[i] for i in range(len(dataset))]
 
 
@@ -62,7 +70,7 @@ def summarize(rows: list[dict[str, Any]], sample_size: int, seed: int) -> dict[s
     token_counts = []
     replaced_counts = []
     replaced_ratios = []
-    required_fields = ("token_num", "replaced_ent_num", "replaced_unk_num")
+    required_fields = STAT_COLUMNS
 
     for index, row in enumerate(tqdm(selected, desc="Calculating statistics", unit="samples")):
         missing = [field for field in required_fields if field not in row]
