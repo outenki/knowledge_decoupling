@@ -8,6 +8,7 @@ import string
 import hashlib
 import random
 
+from tqdm import tqdm
 from transformers import AutoTokenizer
 
 from src.lib.dataset import load_custom_dataset, slice_dataset, maybe_shuffle_dataset
@@ -403,18 +404,20 @@ def summarize_masking_metrics(dataset, batch_size: int = 8192) -> dict[str, floa
     ratio_mean = 0.0
     ratio_m2 = 0.0
 
-    for batch in dataset.iter(batch_size=batch_size):
-        for token_num, masked_token_num, masked_token_ratio in zip(
-            batch["token_num"],
-            batch["masked_token_num"],
-            batch["masked_token_ratio"],
-        ):
-            count += 1
-            token_num_sum += token_num
-            masked_token_num_sum += masked_token_num
-            delta = masked_token_ratio - ratio_mean
-            ratio_mean += delta / count
-            ratio_m2 += delta * (masked_token_ratio - ratio_mean)
+    with tqdm(total=len(dataset), desc="Summarizing mask statistics", unit="samples") as progress:
+        for batch in dataset.iter(batch_size=batch_size):
+            for token_num, masked_token_num, masked_token_ratio in zip(
+                batch["token_num"],
+                batch["masked_token_num"],
+                batch["masked_token_ratio"],
+            ):
+                count += 1
+                token_num_sum += token_num
+                masked_token_num_sum += masked_token_num
+                delta = masked_token_ratio - ratio_mean
+                ratio_mean += delta / count
+                ratio_m2 += delta * (masked_token_ratio - ratio_mean)
+            progress.update(len(batch["token_num"]))
 
     if count == 0:
         return {
