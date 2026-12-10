@@ -20,7 +20,7 @@ uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py 
     -aoa $AOA_PATH \
     -dp $DATA_PATH \
     -lf local \
-    -dc core \
+    -dc text \
     -l 100000 \
     -t \
     -o $OUTPUT_PATH
