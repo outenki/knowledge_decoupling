@@ -38,8 +38,9 @@ def load_dataset_rows(path: Path, split: str | None) -> list[dict[str, Any]]:
 
     from datasets import DatasetDict, load_from_disk
 
+    print(f"Loading dataset from {path}")
     dataset = load_from_disk(str(path))
-    print(f"Loaded dataset from {path} with splits: {list(dataset)}")
+    print(f"Dataset loaded dataset with splits: {list(dataset)}")
     if isinstance(dataset, DatasetDict):
         if split:
             if split not in dataset:
