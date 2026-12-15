@@ -1,6 +1,7 @@
 #!/bin/bash
 DATA_NAME=$1
-TOKENIZER=$2
+SPLIT=$2
+TOKENIZER=$3
 
 PROJECT_BASE_PATH="${PROJECT_BASE_PATH:-$HOME/projects/knowledge_decoupling}"
 DATA_PATH="$PROJECT_BASE_PATH/data/$DATA_NAME"
@@ -17,7 +18,7 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/core_data/generate_core_d
     -at 10 \
     --multi-process \
     -o "$CORE_PATH" \
-    -sp train \
+    -sp "$SPLIT" \
     --core-delimiter "<>" \
     --ent-generator "ID" \
     --unk-generator "ID"
@@ -31,7 +32,7 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.p
     -dp "$CORE_PATH" \
     -dc "core" \
     -lf local \
-    -sp train \
+    -sp "$SPLIT" \
     -s \
     -bs $BLOCK_SIZE \
     -t \
@@ -47,7 +48,7 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.p
     --mask-mode RND_ID \
     --rnd-id-range 10000 \
     -lf local \
-    -sp train \
+    -sp "$SPLIT" \
     -s \
     -bs $BLOCK_SIZE \
     -t \
@@ -63,7 +64,7 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.p
     --mask-mode AOA \
     --aoa "$PROJECT_BASE_PATH"/data/AOA/aoa.csv \
     -lf local \
-    -sp train \
+    -sp "$SPLIT" \
     -s \
     -bs $BLOCK_SIZE \
     -t \
