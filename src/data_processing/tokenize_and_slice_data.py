@@ -26,6 +26,9 @@ CONTRACTIONS = {
     "it's",
     "we're",
     "they're",
+    "'m",
+    "'re"
+    "'s"
 
     # have
     "I've",
@@ -35,6 +38,7 @@ CONTRACTIONS = {
     "it's",
     "we've",
     "they've",
+    "'ve"
 
     # will
     "I'll",
@@ -44,6 +48,7 @@ CONTRACTIONS = {
     "it'll",
     "we'll",
     "they'll",
+    "'ll"
 
     # would
     "I'd",
@@ -53,6 +58,7 @@ CONTRACTIONS = {
     "it'd",
     "we'd",
     "they'd",
+    "'d"
 
     # negative
     "isn't",
@@ -79,6 +85,8 @@ CONTRACTIONS = {
     "needn't",
     "daren't",
     "oughtn't",
+    "'t"
+    "n't"
 
     # let us
     "let's",
@@ -120,6 +128,7 @@ CONTRACTIONS = {
     "when'd",
     "why'd",
     "how'd",
+    "'d"
 
     # informal/common forms
     "ain't",
