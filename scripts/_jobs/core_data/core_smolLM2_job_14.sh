@@ -1,8 +1,8 @@
 #!/bin/bash
 #PJM -L "rscgrp=a-batch"
-#PJM -L "elapse=100:00:00"
+#PJM -L "elapse=30:00:00"
 #PJM -L "vnode-core=10"
-#PJM -e logs/core_14.out
+#PJM -j
 #PJM -o logs/core_14.out
 #PJM -N "core_14"
 
