@@ -2,7 +2,7 @@
 PART=$1
 
 PROJECT_BASE_PATH="${PROJECT_BASE_PATH:-$HOME/projects/knowledge_decoupling}"
-DATA_PATH=$PROJECT_BASE_PATH/data/SmolLM2-135M-20B/core_rnd_id_fixed
+DATA_PATH=$PROJECT_BASE_PATH/data/SmolLM2-135M-100B/core_rnd_id
 SIZE=2000000
 START=$(($PART * $SIZE))
 END=$(($(($PART + 1)) * $SIZE -1))
