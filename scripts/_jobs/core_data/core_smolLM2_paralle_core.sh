@@ -31,37 +31,37 @@ uv run python $PROJECT_BASE_PATH/src/data_processing/core_data/generate_core_dat
 
 BLOCK_SIZE=2048
 #  allenai/OLMo-2-0425-1B Qwen/Qwen2.5-0.5B
-for TOKENIZER in\
-    meta-llama/Llama-3.2-1B
-do
-    echo ">>> Tokenizing core with $TOKENIZER"
-    OUTPUT_PATH=$DATA_PATH/tokenized/core/$TOKENIZER/part_$PART
-    uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py \
-        --tokenizer $TOKENIZER \
-        -dp $PART_PATH \
-        -dc "core" \
-        -lf local \
-        -sp train \
-        -s \
-        -bs $BLOCK_SIZE \
-        -t \
-        -o $OUTPUT_PATH
+# for TOKENIZER in\
+#     meta-llama/Llama-3.2-1B
+# do
+#     echo ">>> Tokenizing core with $TOKENIZER"
+#     OUTPUT_PATH=$DATA_PATH/tokenized/core/$TOKENIZER/part_$PART
+#     uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py \
+#         --tokenizer $TOKENIZER \
+#         -dp $PART_PATH \
+#         -dc "core" \
+#         -lf local \
+#         -sp train \
+#         -s \
+#         -bs $BLOCK_SIZE \
+#         -t \
+#         -o $OUTPUT_PATH
 
-    echo ">>> Tokenizing mask_core with $TOKENIZER"
-    OUTPUT_PATH=$DATA_PATH/tokenized/mask_core/$TOKENIZER/part_$PART
-    uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py \
-        --tokenizer $TOKENIZER \
-        -dp $PART_PATH \
-        -dc "core" \
-        --mask-mode RND_ID \
-        --rnd-id-range 10000 \
-        -lf local \
-        -sp train \
-        -s \
-        -bs $BLOCK_SIZE \
-        -t \
-        -o $OUTPUT_PATH
-done
+#     echo ">>> Tokenizing mask_core with $TOKENIZER"
+#     OUTPUT_PATH=$DATA_PATH/tokenized/mask_core/$TOKENIZER/part_$PART
+#     uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py \
+#         --tokenizer $TOKENIZER \
+#         -dp $PART_PATH \
+#         -dc "core" \
+#         --mask-mode RND_ID \
+#         --rnd-id-range 10000 \
+#         -lf local \
+#         -sp train \
+#         -s \
+#         -bs $BLOCK_SIZE \
+#         -t \
+#         -o $OUTPUT_PATH
+# done
 
 end_time=$(date +"%s")
 echo "end time: $(date -d @$end_time +"%D %T")"
