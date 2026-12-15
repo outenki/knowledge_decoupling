@@ -364,12 +364,18 @@ def tokenize_examples(
     return result
 
 
-def chunk_texts_to_blocks(examples, block_size: int):
+def chunk_texts_to_blocks(examples, block_size: int, pad_token_id: int = 0):
     input_ids = list(chain.from_iterable(examples["input_ids"]))
     labels = list(chain.from_iterable(examples["labels"]))
     attention_mask = list(chain.from_iterable(examples["attention_mask"]))
     assert len(input_ids) == len(labels) == len(attention_mask)
-    total_length = (len(input_ids) // block_size) * block_size
+    remainder = len(input_ids) % block_size
+    padding_length = (block_size - remainder) % block_size
+    if padding_length:
+        input_ids.extend([pad_token_id] * padding_length)
+        labels.extend([-100] * padding_length)
+        attention_mask.extend([0] * padding_length)
+    total_length = len(input_ids)
 
     input_blocks = [
         input_ids[i:i + block_size]
@@ -392,10 +398,10 @@ def chunk_texts_to_blocks(examples, block_size: int):
         "labels": label_blocks,
     }
     if "masked_token_num" in examples:
-        token_num_blocks = [len(block) for block in input_blocks]
+        token_num_blocks = [sum(block) for block in attention_mask_blocks]
         masked_token_num_blocks = [
-            sum(label == -100 for label in block)
-            for block in label_blocks
+            sum(label == -100 and mask == 1 for label, mask in zip(labels, masks))
+            for labels, masks in zip(label_blocks, attention_mask_blocks)
         ]
         result["token_num"] = token_num_blocks
         result["masked_token_num"] = masked_token_num_blocks
@@ -525,7 +531,12 @@ def main():
     if args.slice:
         print(f">>> Concact and Slice to blocks with size {args.block_size}...")
         print(f"  -> block_size = {args.block_size}")
-        map_func = partial(chunk_texts_to_blocks, block_size=args.block_size)
+        pad_token_id = tokenizer.pad_token_id if args.tokenize else 0
+        map_func = partial(
+            chunk_texts_to_blocks,
+            block_size=args.block_size,
+            pad_token_id=pad_token_id,
+        )
 
         lm_dataset = tokenized_dataset.map(
             map_func,

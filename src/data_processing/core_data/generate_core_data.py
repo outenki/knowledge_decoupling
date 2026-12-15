@@ -68,7 +68,7 @@ def _process_dataset(dataset: Dataset, column_names: list[str], aoa: dict, args 
             dt, aoa=aoa, multi_process=args.multi_process, column_name=column_names[0], lower_text=args.lower_text, config=config
         )
     print(f"Dataset has {processed_dataset.num_rows} core sentences.")
-     
+
     processed_dataset.select(range(min(50, len(processed_dataset)))).to_json(
         out_path / "example_sentences.json"
     )
