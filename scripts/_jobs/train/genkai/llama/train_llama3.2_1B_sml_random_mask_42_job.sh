@@ -7,5 +7,5 @@
 #PJM -N "tr_42_rm"
 
 source $HOME/.zshrc
-cd $PROJECT_BASE_PATH/src/train/common
+cd $PROJECT_BASE_PATH/scripts/_jobs/train/common
 sh run_llama3_2_1b.sh Llama3.2_1B-sml-random_mask_0.198 42
