@@ -19,11 +19,14 @@ dependencies = [
     "omegaconf>=2.3.0",
     "antlr4-python3-runtime==4.9.3",
     "protobuf>=7.35.0",
+    "pandas>=2.0",
+    "scikit-learn>=1.5",
     "sentencepiece>=0.2.2",
     "spacy>=3.8.14",
     "tiktoken>=0.14.0",
     "transformers>=5.9.0",
     "unitxt>=1.26.10",
+    "umap-learn>=0.5.7",
     "wandb>=0.27.0",
 ]
 
