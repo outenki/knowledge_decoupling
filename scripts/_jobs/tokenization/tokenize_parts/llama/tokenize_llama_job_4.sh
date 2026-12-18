@@ -3,7 +3,7 @@
 #PJM -L "elapse=10:00:00"
 #PJM -L "vnode-core=10"
 #PJM -j
-#PJM -o logs/random_mask/llama_4.out
+#PJM -o logs/llama_4.out
 #PJM -N "tk_llama_4"
 
 
