@@ -10,7 +10,7 @@
 #     pjsub tokenize_gpt2_job_${i}.sh
 # done
 
-for i in {0..10}; do
+for i in {0..50}; do
     echo "Submitting job for tokenize_llama_job_${i}.sh"
     pjsub llama/tokenize_llama_job_${i}.sh
 done
