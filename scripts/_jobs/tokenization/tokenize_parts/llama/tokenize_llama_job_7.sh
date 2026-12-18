@@ -1,6 +1,6 @@
 #!/bin/bash
 #PJM -L "rscgrp=a-batch"
-#PJM -L "elapse=10:00:00"
+#PJM -L "elapse=24:00:00"
 #PJM -L "vnode-core=10"
 #PJM -j
 #PJM -o logs/llama_7.out
