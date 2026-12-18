@@ -10,5 +10,5 @@
 source "$HOME/.zshrc"
 cd "$PROJECT_BASE_PATH/scripts/_jobs/core_data_hf" || exit
 
-sh ./generate_core_dataset.sh "SimpleStories/SimpleStories" "train" "meta-llama/Llama-3.2-1B"
-sh ./generate_core_dataset.sh "SimpleStories/SimpleStories" "test" "meta-llama/Llama-3.2-1B"
+sh ./generate_core_dataset.sh "SimpleStories/SimpleStories" "train" "story" "meta-llama/Llama-3.2-1B"
+sh ./generate_core_dataset.sh "SimpleStories/SimpleStories" "test" "story" "meta-llama/Llama-3.2-1B"

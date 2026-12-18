@@ -1,7 +1,8 @@
 #!/bin/bash
 DATA_NAME=$1
 SPLIT=$2
-TOKENIZER=$3
+COLUMN=$3
+TOKENIZER=$4
 
 PROJECT_BASE_PATH="${PROJECT_BASE_PATH:-$HOME/projects/knowledge_decoupling}"
 DATA_PATH="$PROJECT_BASE_PATH/data/$DATA_NAME"
@@ -13,6 +14,7 @@ echo "====== Generating core data ======"
 CORE_PATH=$DATA_PATH/rnd_id-ne_aoa
 uv run python "$PROJECT_BASE_PATH"/src/data_processing/core_data/generate_core_data.py \
     -d "$DATA_NAME" \
+    -c "$COLUMN" \
     -lf hf \
     -aoa "$PROJECT_BASE_PATH"/data/AOA/aoa.csv \
     -at 10 \
