@@ -6,7 +6,7 @@ for part in {0..50}; do
     echo ">>> Extracting core data for part $part with threshold $THRESHOD"
     uv run python $PROJECT_BASE_PATH/scripts/tools/extract_core_data.py \
         --input-data $DATA_PATH \
-        --data-limit 100000 \
+        --data-limit 0 \
         --low-replace $THRESHOD \
         --ds-replace $DATA_PATH/replace \
         --ds-sent $DATA_PATH/sent
