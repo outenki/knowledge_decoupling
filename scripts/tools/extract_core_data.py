@@ -189,7 +189,8 @@ def main():
 
     ds_replace.save_to_disk(args.ds_replace)
 
-    print(f"Low-replacement dataset size: {len(ds_replace)}")
+    low_ratio = len(ds_replace) / len(ds)
+    print(f"Low-replacement dataset size: {len(ds_replace)}({low_ratio:.2%} of original)")
     print(f"Saved to: {args.ds_replace}")
 
     # 2. Clean sentence subset
