@@ -6,12 +6,14 @@ BLOCK_SIZE=2048
 COLUMN=core
 PROJECT_BASE_PATH="${PROJECT_BASE_PATH:-$HOME/projects/knowledge_decoupling}"
 DATA_NAME="SmolLM2-135M-100B"
-DATA_PATH=$PROJECT_BASE_PATH/data/$DATA_NAME/core_rnd_id/parts/part_$PART
-OUTPUT_PATH=$PROJECT_BASE_PATH/input/tokenized/$TOKENIZER/train/parts/$DATA_NAME-$COLUMN-bs$BLOCK_SIZE
+DATA_PATH=$PROJECT_BASE_PATH/data/$DATA_NAME/core_ne_aoa/parts/part_$PART
+OUTPUT_PATH=$PROJECT_BASE_PATH/input/tokenized/$TOKENIZER/train/$DATA_NAME-$COLUMN-bs$BLOCK_SIZE/parts
 
 start_time=$(date +"%s")
 echo "start time: $(date -d @$start_time +"%D %T")"
 
+echo
+echo "====== tokenizing rnd_id part_$PART ======"
 uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer $TOKENIZER \
     -dp $DATA_PATH \

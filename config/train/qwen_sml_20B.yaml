@@ -1,7 +1,7 @@
 # configs/train.yaml
 seed: null
 base:
-  path: /home/pj24001974/ku50001571/projects/knowledge_decoupling
+  path: /home/a149460/projects/knowledge_decoupling
 
 model:
   config: Qwen/Qwen3.5-0.8B-Base

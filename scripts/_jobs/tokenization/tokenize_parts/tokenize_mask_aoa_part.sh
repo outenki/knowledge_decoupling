@@ -5,21 +5,18 @@ BLOCK_SIZE=2048
 
 PROJECT_BASE_PATH="${PROJECT_BASE_PATH:-$HOME/projects/knowledge_decoupling}"
 DATA_NAME="SmolLM2-135M-100B"
-DATA_PATH=$PROJECT_BASE_PATH/data/$DATA_NAME/core_rnd_id/parts/part_$PART
-MASK_MODE="RANDOM"
-MASK_RATIO=0.2
-OUTPUT_PATH=$PROJECT_BASE_PATH/input/tokenized/$TOKENIZER/train/parts/$DATA_NAME-sml_random_mask_$MASK_RATIO-bs$BLOCK_SIZE
-
+DATA_PATH=$PROJECT_BASE_PATH/data/$DATA_NAME/core_ne_aoa/parts/part_$PART
+OUTPUT_PATH=$PROJECT_BASE_PATH/input/tokenized/$TOKENIZER/train/$DATA_NAME-sml_mask_aoa-bs$BLOCK_SIZE/parts
 
 start_time=$(date +"%s")
 echo "start time: $(date -d @$start_time +"%D %T")"
 
 echo
-echo "====== tokenizing part_$PART ======"
+echo "====== tokenizing mask_aoa part_$PART ======"
 uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer $TOKENIZER \
-    --mask-mode $MASK_MODE \
-    --mask-ratio $MASK_RATIO \
+    --mask-mode AOA \
+    --aoa $PROJECT_BASE_PATH/data/AOA/aoa.csv \
     -dp $DATA_PATH \
     -lf local \
     -dc text \
