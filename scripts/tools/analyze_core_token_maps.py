@@ -84,7 +84,12 @@ def recover_mapping(text: str, core: str, nlp):
         raise ValueError("could not match unchanged core text against the original text")
 
     replacement_count = 0
-    for group_name, ids in groups:
+    for group_name, ids in tqdm(
+        groups,
+        desc="Recovering replacement spans",
+        unit="span",
+        leave=False,
+    ):
         source_tokens = [token.text for token in nlp.make_doc(anchor_match.group(group_name))]
         if len(source_tokens) != len(ids):
             raise ValueError(
