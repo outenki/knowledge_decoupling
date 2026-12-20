@@ -4,6 +4,7 @@ import re
 import nltk
 from nltk.tokenize import sent_tokenize
 from datasets import load_from_disk
+from datasets.utils.logging import enable_progress_bar
 
 
 # Special token: <1234>
@@ -15,6 +16,7 @@ SENTENCE_SPLIT_PATTERN = re.compile(r"(?<=[.!?])\s+|\n+")
 
 def filter_by_replacement_rate(ds, threshold, num_proc):
     """Extract samples with a replacement rate below threshold."""
+    enable_progress_bar()
 
     def condition(example):
         token_num = example["token_num"]
@@ -27,11 +29,9 @@ def filter_by_replacement_rate(ds, threshold, num_proc):
             + example["replaced_unk_num"]
         ) / token_num
 
-        # print(example["text"])
-        # print(example["core"])
-        if rate <= threshold:
-            print(f"Token num: {token_num}, Content_words_num: {example['content_words_num']}, Replaced ent num: {example['replaced_ent_num']}, Replaced unk num: {example['replaced_unk_num']}")
-            print(f"Replacement rate: {rate:.4f}")
+        # if rate <= threshold:
+            # print(f"Token num: {token_num}, Content_words_num: {example['content_words_num']}, Replaced ent num: {example['replaced_ent_num']}, Replaced unk num: {example['replaced_unk_num']}")
+            # print(f"Replacement rate: {rate:.4f}")
 
         return rate <= threshold
 
@@ -59,6 +59,7 @@ def split_into_sentences(text):
 
 def extract_clean_sentences(ds, num_proc, batch_size=1000):
     """Extract sentences without special tokens."""
+    enable_progress_bar()
 
     def process_batch(batch, indices):
         output = {
