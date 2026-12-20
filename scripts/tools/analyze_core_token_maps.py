@@ -21,12 +21,29 @@ def parse_args():
 
 
 def load_records(path: Path):
-    if path.suffix.lower() in {".jsonl", ".ndjson"}:
+    def load_json_lines():
+        records = []
         with path.open(encoding="utf-8") as input_file:
-            return [json.loads(line) for line in input_file if line.strip()]
+            for line_number, line in enumerate(input_file, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    records.append(json.loads(line))
+                except json.JSONDecodeError as error:
+                    raise ValueError(
+                        f"Invalid JSON on line {line_number} of {path}: {error}"
+                    ) from error
+        return records
+
+    if path.suffix.lower() in {".jsonl", ".ndjson"}:
+        return load_json_lines()
     if path.suffix.lower() == ".json":
         with path.open(encoding="utf-8") as input_file:
-            value = json.load(input_file)
+            try:
+                value = json.load(input_file)
+            except json.JSONDecodeError:
+                # Some datasets use a .json extension for JSONL files.
+                return load_json_lines()
         if isinstance(value, list):
             return value
         if isinstance(value, dict) and "text" in value and "core" in value:
@@ -35,32 +52,47 @@ def load_records(path: Path):
     raise ValueError("Input must have a .json, .jsonl, or .ndjson extension.")
 
 
-def token_texts_in_core(core: str, nlp):
-    """Tokenize normal spans while keeping each <ID> placeholder as one token."""
-    tokens = []
-    cursor = 0
-    for match in PLACEHOLDER_RE.finditer(core):
-        tokens.extend(token.text for token in nlp.make_doc(core[cursor:match.start()]))
-        tokens.append(match.group())
-        cursor = match.end()
-    tokens.extend(token.text for token in nlp.make_doc(core[cursor:]))
-    return tokens
-
-
 def recover_mapping(text: str, core: str, nlp):
-    source_tokens = [token.text for token in nlp.make_doc(text)]
-    core_tokens = token_texts_in_core(core, nlp)
-    if len(source_tokens) != len(core_tokens):
-        raise ValueError(
-            f"token alignment failed: text has {len(source_tokens)} tokens, "
-            f"core has {len(core_tokens)} tokens"
-        )
-
+    """Use unchanged core substrings as anchors to locate replaced text spans."""
+    matches = list(PLACEHOLDER_RE.finditer(core))
     mapping = defaultdict(set)
+    if not matches:
+        if text != core:
+            raise ValueError("core has no <ID> placeholders, and text differs from core")
+        return mapping, 0
+
+    # Consecutive placeholders with no unchanged characters between them form
+    # one capture span; spaCy then splits that original span into source tokens.
+    pattern_parts = ["^"]
+    groups = []
+    cursor = 0
+    for match in matches:
+        unchanged = core[cursor:match.start()]
+        pattern_parts.append(re.escape(unchanged))
+        if groups and not unchanged:
+            groups[-1][1].append(match.group())
+        else:
+            group_name = f"replaced_{len(groups)}"
+            pattern_parts.append(f"(?P<{group_name}>.*?)")
+            groups.append([group_name, [match.group()]])
+        cursor = match.end()
+    pattern_parts.append(re.escape(core[cursor:]))
+    pattern_parts.append("$")
+
+    anchor_match = re.match("".join(pattern_parts), text, flags=re.DOTALL)
+    if anchor_match is None:
+        raise ValueError("could not match unchanged core text against the original text")
+
     replacement_count = 0
-    for word, core_token in zip(source_tokens, core_tokens):
-        if PLACEHOLDER_RE.fullmatch(core_token):
-            mapping[word.lower()].add(core_token)
+    for group_name, ids in groups:
+        source_tokens = [token.text for token in nlp.make_doc(anchor_match.group(group_name))]
+        if len(source_tokens) != len(ids):
+            raise ValueError(
+                f"replacement span has {len(source_tokens)} source tokens but "
+                f"{len(ids)} placeholders ({anchor_match.group(group_name)!r})"
+            )
+        for word, placeholder in zip(source_tokens, ids):
+            mapping[word.lower()].add(placeholder)
             replacement_count += 1
     return mapping, replacement_count
 
@@ -68,6 +100,7 @@ def recover_mapping(text: str, core: str, nlp):
 def main():
     args = parse_args()
     input_path = Path(args.input)
+    print(f"Loading records from {input_path}...")
     records = load_records(input_path)
     nlp = spacy.load(args.spacy_model, disable=["tagger", "parser", "ner", "lemmatizer"])
 
@@ -76,6 +109,7 @@ def main():
     signature_to_samples = defaultdict(list)
     alignment_errors = []
 
+    print(f"Analyzing {len(records)} samples...")
     for index, record in enumerate(records):
         text = record.get("text")
         core = record.get("core")
