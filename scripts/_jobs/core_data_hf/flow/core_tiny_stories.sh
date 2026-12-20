@@ -1,7 +1,7 @@
 #!/bin/bash
 #PBS -q t1-single
 #PBS -l select=1:ompthreads=10
-#PBS -l walltime=10:00:00
+#PBS -l walltime=15:00:00
 #PBS -j oe
 #PBS -o logs/tiny_stories.out
 #PBS -N "tiny_stories"
