@@ -46,6 +46,8 @@ def load_custom_dataset(data_name: str, data_type: str | None, load_from: str) -
             return load_dataset("EleutherAI/SmolLM2-135M-100B")
         if data_name.lower() == "trivia_qa_rc".lower():
             return load_dataset("mandarjoshi/trivia_qa", "rc")
+        if data_name.lower() == "tinymix".lower():
+            return load_dataset("jncarlo/tinymix", "1000M")
         else:
             return load_dataset(data_name)
     else:
