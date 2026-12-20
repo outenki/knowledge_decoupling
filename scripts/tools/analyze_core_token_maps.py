@@ -119,6 +119,7 @@ def main():
                 "sample_index": index,
                 "error": "record must contain string-valued text and core fields",
             })
+            print(f"Skipping sample {index + 1}/{len(records)} due to missing or invalid text/core fields.")
             continue
 
         try:
