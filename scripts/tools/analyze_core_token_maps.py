@@ -103,6 +103,7 @@ def recover_mapping(text: str, core: str, nlp):
         for word, placeholder in zip(source_tokens, ids):
             mapping[word.lower()].add(placeholder)
             replacement_count += 1
+    print(f"Recovered {replacement_count} replaced words from {len(mapping)} unique words.")
     return mapping, replacement_count
 
 
@@ -120,7 +121,6 @@ def main():
 
     print(f"Analyzing {len(records)} samples...")
     for index, record in enumerate(records):
-        print(f"Analyzing sample {index + 1}/{len(records)}...")
         text = record.get("text")
         core = record.get("core")
         if not isinstance(text, str) or not isinstance(core, str):
