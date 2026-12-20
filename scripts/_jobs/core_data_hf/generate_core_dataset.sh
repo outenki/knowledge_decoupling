@@ -5,7 +5,7 @@ COLUMN=$3
 TOKENIZER=$4
 
 PROJECT_BASE_PATH="${PROJECT_BASE_PATH:-$HOME/projects/knowledge_decoupling}"
-DATA_PATH="$PROJECT_BASE_PATH/data/$DATA_NAME"
+DATA_PATH="$PROJECT_BASE_PATH/data/$DATA_NAME/$SPLIT"
 start_time=$(date +"%s")
 echo "start time: $(date -d @$start_time +"%D %T")"
 
