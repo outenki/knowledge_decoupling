@@ -59,6 +59,9 @@ def recover_mapping(text: str, core: str, nlp):
     mapping = defaultdict(set)
     if not matches:
         if text != core:
+            print(f"Text: {text}")
+            print(f"Core: {core}")
+            print("No <ID> placeholders found in core, but text differs from core.")
             raise ValueError("core has no <ID> placeholders, and text differs from core")
         return mapping, 0
 
