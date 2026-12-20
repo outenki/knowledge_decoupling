@@ -194,17 +194,17 @@ def main():
     print(f"Saved to: {args.ds_replace}")
 
     # 2. Clean sentence subset
-    print("\nExtracting clean sentences...")
+    # print("\nExtracting clean sentences...")
 
-    ds_sent = extract_clean_sentences(
-        ds,
-        num_proc=args.num_proc
-    )
+    # ds_sent = extract_clean_sentences(
+    #     ds,
+    #     num_proc=args.num_proc
+    # )
 
-    ds_sent.save_to_disk(args.ds_sent)
+    # ds_sent.save_to_disk(args.ds_sent)
 
-    print(f"Sentence dataset size: {len(ds_sent)}")
-    print(f"Saved to: {args.ds_sent}")
+    # print(f"Sentence dataset size: {len(ds_sent)}")
+    # print(f"Saved to: {args.ds_sent}")
 
 
 if __name__ == "__main__":
