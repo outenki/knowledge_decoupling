@@ -70,7 +70,7 @@ def recover_mapping(text: str, core: str, nlp):
     pattern_parts = ["^"]
     groups = []
     cursor = 0
-    for match in matches:
+    for match in tqdm(matches, desc="Recovering replacement spans", unit="span", leave=False):
         unchanged = core[cursor:match.start()]
         pattern_parts.append(re.escape(unchanged))
         if groups and not unchanged:
