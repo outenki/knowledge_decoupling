@@ -132,6 +132,7 @@ def main():
             continue
 
         try:
+            print(f"Recovering mapping for sample {index + 1}/{len(records)}...")
             mapping, replacement_count = recover_mapping(text, core, nlp)
         except ValueError as error:
             alignment_errors.append({"sample_index": index, "error": str(error)})
