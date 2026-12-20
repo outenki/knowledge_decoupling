@@ -111,6 +111,7 @@ def main():
 
     print(f"Analyzing {len(records)} samples...")
     for index, record in enumerate(records):
+        print(f"Analyzing sample {index + 1}/{len(records)}...")
         text = record.get("text")
         core = record.get("core")
         if not isinstance(text, str) or not isinstance(core, str):
