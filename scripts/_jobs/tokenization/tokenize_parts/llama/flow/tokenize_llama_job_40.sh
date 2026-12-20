@@ -1,7 +1,7 @@
 #!/bin/bash
 #PBS -q t1-single
 #PBS -l select=1:ompthreads=10
-#PBS -l walltime=150:00:00
+#PBS -l walltime=10:00:00
 #PBS -j oe
 #PBS -o logs/llama_40.out
 #PBS -N tk_llama_40
