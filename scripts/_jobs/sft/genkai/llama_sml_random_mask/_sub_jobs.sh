@@ -16,4 +16,4 @@ pjsub squadv2.sh
 pjsub winogrande.sh
 pjsub xsum.sh
 
-watch -d qstat
+watch -d pjstat
