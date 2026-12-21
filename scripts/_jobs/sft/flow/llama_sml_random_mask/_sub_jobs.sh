@@ -5,7 +5,7 @@ qsub cnn_dailymail.sh
 qsub commonsense_qa.sh
 qsub google_re.sh
 qsub mrpc.sh
-qsub np_swap.sh
+qsub nq_swap.sh
 qsub paws_en.sh
 qsub piqa.sh
 qsub popqa.sh
