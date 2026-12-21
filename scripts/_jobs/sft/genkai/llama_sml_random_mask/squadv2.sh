@@ -1,0 +1,12 @@
+#!/bin/bash
+#PJM -L "rscgrp=b-batch"
+#PJM -L "elapse=30:00:00"
+#PJM -L "gpu=4"
+#PJM -e logs/squadv2_1_3.log
+#PJM -o logs/squadv2_1_3.log
+#PJM -N "mskc_sq_1_3"
+
+source $HOME/.zshrc
+cd $PROJECT_BASE_PATH/scripts/_jobs/sft
+
+sh sft_squadv2.sh meta-llama/Llama-3.2-1B seed_41/no_warmup/SmolLM2-135M-20B-sml_random_mask_0.198-bs4096
