@@ -14,4 +14,5 @@ sh -e ./tokenize_low_replace_ratio_rnd_id_text.sh meta-llama/Llama-3.2-1B 9 &&
 sh -e ./tokenize_low_replace_ratio_mask_aoa_part.sh meta-llama/Llama-3.2-1B 9 &&
 sh -e ./tokenize_low_replace_ratio_mask_rnd_id_part.sh meta-llama/Llama-3.2-1B 9 &&
 sh -e ./tokenize_raw_text.sh meta-llama/Llama-3.2-1B 9 &&
-sh -e ./tokenize_low_replace_ratio_text.sh meta-llama/Llama-3.2-1B 9
+sh -e ./tokenize_low_replace_ratio_text.sh meta-llama/Llama-3.2-1B 9 &&
+sh -e ./tokenize_rnd_id_text.sh meta-llama/Llama-3.2-1B 9
