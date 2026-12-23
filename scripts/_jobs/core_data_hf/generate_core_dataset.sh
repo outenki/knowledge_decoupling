@@ -9,62 +9,76 @@ DATA_PATH="$PROJECT_BASE_PATH/data/$DATA_NAME/$SPLIT"
 start_time=$(date +"%s")
 echo "start time: $(date -d @$start_time +"%D %T")"
 
-echo
-echo "====== Generating core data ======"
-CORE_PATH=$DATA_PATH/rnd_id-ne_aoa
-uv run python "$PROJECT_BASE_PATH"/src/data_processing/core_data/generate_core_data.py \
-    -d "$DATA_NAME" \
-    -c "$COLUMN" \
-    -lf hf \
-    -aoa "$PROJECT_BASE_PATH"/data/AOA/aoa.csv \
-    -at 10 \
-    --multi-process \
-    -o "$CORE_PATH" \
-    -sp "$SPLIT" \
-    --core-delimiter "<>" \
-    --ent-generator "ID" \
-    --unk-generator "ID"
+# echo
+# echo "====== Generating core data ======"
+# CORE_PATH=$DATA_PATH/rnd_id-ne_aoa
+# uv run python "$PROJECT_BASE_PATH"/src/data_processing/core_data/generate_core_data.py \
+#     -d "$DATA_NAME" \
+#     -c "$COLUMN" \
+#     -lf hf \
+#     -aoa "$PROJECT_BASE_PATH"/data/AOA/aoa.csv \
+#     -at 10 \
+#     --multi-process \
+#     -o "$CORE_PATH" \
+#     -sp "$SPLIT" \
+#     --core-delimiter "<>" \
+#     --ent-generator "ID" \
+#     --unk-generator "ID"
 
-BLOCK_SIZE=2048
-echo
-echo ">>> Tokenizing core with $TOKENIZER"
-OUTPUT_PATH=$DATA_PATH/tokenized/rnd_id-ne_aoa
-uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
-    --tokenizer "$TOKENIZER" \
-    -dp "$CORE_PATH" \
-    -dc "core" \
-    -lf local \
-    -sp "$SPLIT" \
-    -s \
-    -bs $BLOCK_SIZE \
-    -t \
-    -o "$OUTPUT_PATH"
+# BLOCK_SIZE=2048
+# echo
+# echo ">>> Tokenizing core with $TOKENIZER"
+# OUTPUT_PATH=$DATA_PATH/tokenized/rnd_id-ne_aoa
+# uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
+#     --tokenizer "$TOKENIZER" \
+#     -dp "$CORE_PATH" \
+#     -dc "core" \
+#     -lf local \
+#     -sp "$SPLIT" \
+#     -s \
+#     -bs $BLOCK_SIZE \
+#     -t \
+#     -o "$OUTPUT_PATH"
+
+# echo
+# echo ">>> Tokenizing mask_core with $TOKENIZER"
+# OUTPUT_PATH=$DATA_PATH/tokenized/mask-ne_aoa
+# uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
+#     --tokenizer "$TOKENIZER" \
+#     -dp "$CORE_PATH" \
+#     -dc "core" \
+#     --mask-mode RND_ID \
+#     --rnd-id-range 10000 \
+#     -lf local \
+#     -sp "$SPLIT" \
+#     -s \
+#     -bs $BLOCK_SIZE \
+#     -t \
+#     -o "$OUTPUT_PATH"
+
+# echo
+# echo ">>> Tokenizing mask_core with $TOKENIZER"
+# OUTPUT_PATH=$DATA_PATH/tokenized/mask-aoa
+# uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
+#     --tokenizer "$TOKENIZER" \
+#     -dp "$CORE_PATH" \
+#     -dc "text" \
+#     --mask-mode AOA \
+#     --aoa "$PROJECT_BASE_PATH"/data/AOA/aoa.csv \
+#     -lf local \
+#     -sp "$SPLIT" \
+#     -s \
+#     -bs $BLOCK_SIZE \
+#     -t \
+#     -o "$OUTPUT_PATH"
 
 echo
-echo ">>> Tokenizing mask_core with $TOKENIZER"
-OUTPUT_PATH=$DATA_PATH/tokenized/mask-ne_aoa
-uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
-    --tokenizer "$TOKENIZER" \
-    -dp "$CORE_PATH" \
-    -dc "core" \
-    --mask-mode RND_ID \
-    --rnd-id-range 10000 \
-    -lf local \
-    -sp "$SPLIT" \
-    -s \
-    -bs $BLOCK_SIZE \
-    -t \
-    -o "$OUTPUT_PATH"
-
-echo
-echo ">>> Tokenizing mask_core with $TOKENIZER"
-OUTPUT_PATH=$DATA_PATH/tokenized/mask-aoa
+echo ">>> Tokenizing raw with $TOKENIZER"
+OUTPUT_PATH=$DATA_PATH/tokenized/raw
 uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer "$TOKENIZER" \
     -dp "$CORE_PATH" \
     -dc "text" \
-    --mask-mode AOA \
-    --aoa "$PROJECT_BASE_PATH"/data/AOA/aoa.csv \
     -lf local \
     -sp "$SPLIT" \
     -s \
