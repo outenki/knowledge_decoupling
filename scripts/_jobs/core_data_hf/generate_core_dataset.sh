@@ -27,8 +27,8 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/core_data/generate_core_d
 
 BLOCK_SIZE=2048
 echo
-echo ">>> Tokenizing core with $TOKENIZER"
-OUTPUT_PATH=$DATA_PATH/tokenized/rnd_id-ne_aoa
+echo ">>> Tokenizing rp_rnd_id with $TOKENIZER"
+OUTPUT_PATH=$DATA_PATH/tokenized/rp_rnd_id
 uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer "$TOKENIZER" \
     -dp "$CORE_PATH" \
@@ -41,8 +41,8 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.p
     -o "$OUTPUT_PATH"
 
 echo
-echo ">>> Tokenizing mask_core with $TOKENIZER"
-OUTPUT_PATH=$DATA_PATH/tokenized/mask-ne_aoa
+echo ">>> Tokenizing mask_rnd_id with $TOKENIZER"
+OUTPUT_PATH=$DATA_PATH/tokenized/mask-rnd_id
 uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer "$TOKENIZER" \
     -dp "$CORE_PATH" \
@@ -57,7 +57,7 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.p
     -o "$OUTPUT_PATH"
 
 echo
-echo ">>> Tokenizing mask_core with $TOKENIZER"
+echo ">>> Tokenizing mask_aoa with $TOKENIZER"
 OUTPUT_PATH=$DATA_PATH/tokenized/mask-aoa
 uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer "$TOKENIZER" \
