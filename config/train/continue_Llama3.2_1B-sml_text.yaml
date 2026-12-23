@@ -114,5 +114,5 @@ data:
     - 0
 
 training:
-  learning_rate: 1.0e-5
+  learning_rate: 2.1107e-10
   lr_scheduler: constant
