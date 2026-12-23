@@ -42,8 +42,11 @@ def train_model_with_data(
     model, train_dataset, eval_dataset, wandb_run, output_path,
     batch_size, epochs, checkpoints_per_epoch, eval_strategy,
     save_checkpoints_num, learning_rate, attn_implementation,
-    seed, checkpoint=None, upcycling=False,
+    seed, checkpoint=None, upcycling=False, lr_scheduler="wsd",
 ):
+    if lr_scheduler not in {"constant", "wsd"}:
+        raise ValueError("lr_scheduler must be 'constant' or 'wsd'.")
+
     # === Training setup
     log_path = f"{output_path}/logs"
     Path(log_path).mkdir(parents=True, exist_ok=True)
@@ -58,7 +61,7 @@ def train_model_with_data(
     total_steps = steps_per_epoch * epochs
 
     # 计算 Warmup Steps
-    warmup_steps = total_steps // 20 
+    warmup_steps = total_steps // 20 if lr_scheduler == "wsd" else 0
 
     # 计算保存和评估间隔
     save_steps = max(1, total_steps // (checkpoints_per_epoch * epochs))
@@ -84,6 +87,8 @@ def train_model_with_data(
         gradient_accumulation_steps=gradient_accumulation_steps,
         per_device_eval_batch_size=per_device_train_batch_size,
         num_train_epochs=epochs,
+        learning_rate=learning_rate,
+        lr_scheduler_type="constant" if lr_scheduler == "constant" else "linear",
         # logging_dir=log_path,
         logging_steps=logging_steps,
         eval_steps=eval_steps,
@@ -114,14 +119,18 @@ def train_model_with_data(
         optimizer = torch.optim.AdamW(parameters, lr=learning_rate, weight_decay=0.01)
     else:
         optimizer = AdamW(model.parameters(), lr=learning_rate, weight_decay=0.01)
-    def ws_decay(step):
-        if step < warmup_steps:
-            return step / warmup_steps
-        progress = (step - warmup_steps) / max(1, total_steps - warmup_steps)
-        cosine = 0.5 * (1 + math.cos(math.pi * progress))
-        wsd = DECAY_RATE ** ((step - warmup_steps) / max(1, steps_per_epoch))
-        return cosine * wsd
-    scheduler_ws = LambdaLR(optimizer, lr_lambda=ws_decay)
+    if lr_scheduler == "constant":
+        scheduler_ws = LambdaLR(optimizer, lr_lambda=lambda _step: 1.0)
+    else:
+        def ws_decay(step):
+            if step < warmup_steps:
+                return step / warmup_steps
+            progress = (step - warmup_steps) / max(1, total_steps - warmup_steps)
+            cosine = 0.5 * (1 + math.cos(math.pi * progress))
+            wsd = DECAY_RATE ** ((step - warmup_steps) / max(1, steps_per_epoch))
+            return cosine * wsd
+        scheduler_ws = LambdaLR(optimizer, lr_lambda=ws_decay)
+    print(f">>> Learning rate: {learning_rate} ({lr_scheduler} scheduler)")
     
     
     trainer = Trainer(
@@ -138,6 +147,8 @@ def train_model_with_data(
         "effective_batch_size": effective_batch_size,
         "save_steps": save_steps,
         "batch_size": per_device_train_batch_size,
+        "configured_learning_rate": learning_rate,
+        "lr_scheduler": lr_scheduler,
     }, allow_val_change=True)
     with open(Path(output_path) / "trainer.json", "w") as f:
         json.dump(trainer.args.to_dict(), f, indent=4)

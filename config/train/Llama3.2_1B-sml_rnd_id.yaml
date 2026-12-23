@@ -6,6 +6,13 @@ defaults:
 # sml_rnd_id condition label for experiment tracking.
 data:
   name: SmolLM2-135M-20B-core_rnd_id-bs4096
+  # Add one path and one matching limit per dataset. Listed datasets are concatenated.
+  paths:
+    - ${base.path}/input/tokenized/${model.config}/train/${data.name}
+    # - /path/to/another/tokenized/dataset
+  limits:
+    - 0
+    # - 0
 
 wandb:
   group: Llama-3.2-1B-sml_rnd_id

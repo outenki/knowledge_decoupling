@@ -125,6 +125,7 @@ def main(cfg: DictConfig):
         eval_strategy=cfg.training.eval_strategy,
         save_checkpoints_num=cfg.training.save_checkpoints_num,
         learning_rate=cfg.training.learning_rate,
+        lr_scheduler=cfg.training.get("lr_scheduler", "wsd"),
         attn_implementation=cfg.training.attn_implementation,
         seed=cfg.seed,
         checkpoint=cfg.model.checkpoint,

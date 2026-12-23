@@ -1,0 +1,46 @@
+# @package _global_
+# Shared defaults for continued training from a local pretrained model.
+seed: 42
+
+base:
+  path: /path/to/knowledge_decoupling
+
+run:
+  name: continued_training
+
+model:
+  init_model: /path/to/local/model
+  tokenizer: ${model.init_model}
+  config: null
+  checkpoint: null
+  freeze_layers: 0
+  upcycling: false
+
+data:
+  name: ${run.name}
+  paths: []
+  limits: []
+  shuffle: true
+
+training:
+  epochs: 1
+  batch_size: 4
+  learning_rate: 1.0e-5
+  lr_scheduler: constant
+  eval_strategy: "no"
+  checkpoints_per_epoch: 10
+  save_checkpoints_num: 10
+  attn_implementation: "sdpa"
+
+wandb:
+  group: ${run.name}
+  tags:
+    - continued-training
+    - local-model
+
+output:
+  path: ${base.path}/output/continued/${run.name}
+
+hydra:
+  run:
+    dir: ${output.path}
