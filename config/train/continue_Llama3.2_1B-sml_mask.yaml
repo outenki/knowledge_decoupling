@@ -3,20 +3,113 @@ defaults:
   - _self_
 
 run:
-  name: my_continued_run
+  name: continue_llama3.2_1B_sml_mask_seed_${seed}
 
 base:
-  path: /path/to/knowledge_decoupling
+  path: null
 
 model:
-  init_model: /path/to/local/model
+  init_model: ${base.path}/output/meta-llama/Llama-3.2-1B/seed_${seed}/no_warmup/sml/SmolLM2-135M-20B-sml-bs4096
 
 data:
-  # Datasets are concatenated and trained together. They must have matching features/splits.
+  # The 40 part datasets are concatenated and trained together.
   paths:
-    - /path/to/tokenized/dataset_one
-    - /path/to/tokenized/dataset_two
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_0
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_1
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_2
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_3
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_4
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_5
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_6
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_7
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_8
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_9
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_10
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_11
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_12
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_13
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_14
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_15
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_16
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_17
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_18
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_19
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_20
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_21
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_22
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_23
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_24
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_25
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_26
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_27
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_28
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_29
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_30
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_31
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_32
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_33
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_34
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_35
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_36
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_37
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_38
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/low_ratio_0.1/SmolLM2-135M-100B-sml_mask_aoa-bs2048/parts/part_39
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/tiny_stories/train/mask-aoa
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/simple_stories/train/mask-aoa
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/simple_stories/test/mask-aoa
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/ds_tf1_en_3m/train/mask-aoa
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/tinymix/train/mask-aoa
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/simple_wikipedia/train/mask-aoa
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/roc_stories/train/mask-aoa
+    - ${base.path}/input/tokenized/meta-llama/Llama-3.2-1B/train/roc_stories/test/mask-aoa
+  # One limit per path; 0 means use all rows.
   limits:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
     - 0
     - 0
 

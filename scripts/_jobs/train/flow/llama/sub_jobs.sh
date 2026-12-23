@@ -1,0 +1,6 @@
+qsub continue_llama3.2_1B_sml_text_43_job.sh
+qsub continue_llama3.2_1B_sml_mask_43_job.sh
+qsub continue_llama3.2_1B_sml_text_41_job.sh
+qsub continue_llama3.2_1B_sml_mask_41_job.sh
+qsub continue_llama3.2_1B_sml_text_42_job.sh
+qsub continue_llama3.2_1B_sml_mask_42_job.sh
