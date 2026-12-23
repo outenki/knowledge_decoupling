@@ -1,0 +1,25 @@
+defaults:
+  - _base/continue_local_model
+  - _self_
+
+run:
+  name: my_continued_run
+
+base:
+  path: /path/to/knowledge_decoupling
+
+model:
+  init_model: /path/to/local/model
+
+data:
+  # Datasets are concatenated and trained together. They must have matching features/splits.
+  paths:
+    - /path/to/tokenized/dataset_one
+    - /path/to/tokenized/dataset_two
+  limits:
+    - 0
+    - 0
+
+training:
+  learning_rate: 1.0e-5
+  lr_scheduler: constant
