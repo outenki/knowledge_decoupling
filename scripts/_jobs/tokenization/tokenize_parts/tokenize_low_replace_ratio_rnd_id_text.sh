@@ -23,7 +23,7 @@ uv run python $PROJECT_BASE_PATH/src/data_processing/tokenize_and_slice_data.py 
     -s \
     -bs $BLOCK_SIZE \
     -t \
-    -o $OUTPUT_PATH
+    -o $OUTPUT_PATH/part_$PART
 
 end_time=$(date +"%s")
 echo "end time: $(date -d @$end_time +"%D %T")"

@@ -73,8 +73,8 @@ echo "start time: $(date -d @$start_time +"%D %T")"
 #     -o "$OUTPUT_PATH"
 
 echo
-echo ">>> Tokenizing raw with $TOKENIZER"
-OUTPUT_PATH=$DATA_PATH/tokenized/raw
+echo ">>> Tokenizing text with $TOKENIZER"
+OUTPUT_PATH=$DATA_PATH/tokenized/text
 uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.py \
     --tokenizer "$TOKENIZER" \
     -dp "$CORE_PATH" \
