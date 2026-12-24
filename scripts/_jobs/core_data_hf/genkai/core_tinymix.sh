@@ -1,10 +1,11 @@
 #!/bin/bash
-#PBS -q t1-single
-#PBS -l select=1:ompthreads=10
-#PBS -l walltime=20:00:00
-#PBS -j oe
-#PBS -o logs/tinymax.out
-#PBS -N tinymax
+#!/bin/bash
+#PJM -L "rscgrp=a-batch"
+#PJM -L "elapse=30:00:00"
+#PJM -L "vnode-core=10"
+#PJM -j
+#PJM -o logs/tinymix.out
+#PJM -N tinymix
 
 
 source "$HOME/.zshrc"

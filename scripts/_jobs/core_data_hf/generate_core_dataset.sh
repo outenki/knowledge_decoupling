@@ -36,7 +36,7 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.p
     -lf local \
     -sp "$SPLIT" \
     -s \
-    -bs $BLOCK_SIZE \
+    --block-size "$BLOCK_SIZE" \
     -t \
     -o "$OUTPUT_PATH"
 
@@ -52,7 +52,7 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.p
     -lf local \
     -sp "$SPLIT" \
     -s \
-    -bs $BLOCK_SIZE \
+    --block-size "$BLOCK_SIZE" \
     -t \
     -o "$OUTPUT_PATH"
 
@@ -68,7 +68,7 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.p
     -lf local \
     -sp "$SPLIT" \
     -s \
-    -bs $BLOCK_SIZE \
+    --block-size "$BLOCK_SIZE" \
     -t \
     -o "$OUTPUT_PATH"
 
@@ -82,7 +82,7 @@ uv run python "$PROJECT_BASE_PATH"/src/data_processing/tokenize_and_slice_data.p
     -lf local \
     -sp "$SPLIT" \
     -s \
-    -bs $BLOCK_SIZE \
+    --block-size "$BLOCK_SIZE" \
     -t \
     -o "$OUTPUT_PATH"
 
