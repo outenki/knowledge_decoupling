@@ -4,8 +4,8 @@
 #PBS -l walltime=50:00:00
 #PBS -W group_list=c30897
 #PBS -j oe
-#PBS -o logs/clasheval_1_3.log
-#PBS -N "smlc_cls_1_3"
+#PBS -o logs/clasheval.log
+#PBS -N "smlc_cls"
 
 
 source $HOME/.zshrc

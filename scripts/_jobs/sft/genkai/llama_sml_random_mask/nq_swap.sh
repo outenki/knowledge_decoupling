@@ -2,9 +2,9 @@
 #PJM -L "rscgrp=b-batch"
 #PJM -L "elapse=30:00:00"
 #PJM -L "gpu=4"
-#PJM -e logs/nq_swap_1_3.log
-#PJM -o logs/nq_swap_1_3.log
-#PJM -N "mskc_nq_1_3"
+#PJM -e logs/nq_swap.log
+#PJM -o logs/nq_swap.log
+#PJM -N "mskc_nq"
 
 source $HOME/.zshrc
 cd $PROJECT_BASE_PATH/scripts/_jobs/sft

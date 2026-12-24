@@ -2,9 +2,9 @@
 #PJM -L "rscgrp=b-batch"
 #PJM -L "elapse=30:00:00"
 #PJM -L "gpu=4"
-#PJM -e logs/google_re_1_3.log
-#PJM -o logs/google_re_1_3.log
-#PJM -N "mskc_gre_1_3"
+#PJM -e logs/google_re.log
+#PJM -o logs/google_re.log
+#PJM -N "mskc_gre"
 
 source $HOME/.zshrc
 cd $PROJECT_BASE_PATH/scripts/_jobs/sft

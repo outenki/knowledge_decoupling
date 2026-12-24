@@ -2,9 +2,9 @@
 #PJM -L "rscgrp=b-batch"
 #PJM -L "elapse=30:00:00"
 #PJM -L "gpu=4"
-#PJM -e logs/xsum_1_3.log
-#PJM -o logs/xsum_1_3.log
-#PJM -N "mskc_xsum_1_3"
+#PJM -e logs/xsum.log
+#PJM -o logs/xsum.log
+#PJM -N "mskc_xsum"
 
 source $HOME/.zshrc
 cd $PROJECT_BASE_PATH/scripts/_jobs/sft
