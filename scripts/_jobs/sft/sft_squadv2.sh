@@ -7,8 +7,8 @@ INIT_MODEL="$PROJECT_BASE_PATH/output/$MODEL_CONFIG/$MODEL_NAME"
 export WANDB_MODE=offline
 
 
+    # squadv2 \
 for SFT_DATA in \
-    squadv2 \
     squadv2_rnd_id
 do
     # sft
@@ -39,7 +39,7 @@ uv run accelerate launch -m lm_eval \
     --output_path eval/$TASK
 
 TASK=squadv2_rnd_id
-echo 
+echo
 echo ">>> Evaluating $TASK QA for: $SFT_PATH"
 uv run accelerate launch -m lm_eval \
     --model hf \
