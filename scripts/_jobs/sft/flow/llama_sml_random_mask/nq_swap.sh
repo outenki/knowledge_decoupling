@@ -3,8 +3,8 @@
 #PBS -l select=1
 #PBS -l walltime=24:00:00
 #PBS -j oe
-#PBS -o logs/nq_swap_1_3.log
-#PBS -N "smlc_nq_1_3"
+#PBS -o logs/nq_swap.log
+#PBS -N "smlc_nq"
 
 
 source $HOME/.zshrc

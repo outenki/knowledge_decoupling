@@ -3,8 +3,8 @@
 #PBS -l select=1
 #PBS -l walltime=24:00:00
 #PBS -j oe
-#PBS -o logs/google_re_1_3.log
-#PBS -N "smlc_gre_1_3"
+#PBS -o logs/google_re.log
+#PBS -N "smlc_gre"
 
 
 source $HOME/.zshrc

@@ -3,8 +3,8 @@
 #PBS -l select=1
 #PBS -l walltime=24:00:00
 #PBS -j oe
-#PBS -o logs/cnn_dailymail_5_9.log
-#PBS -N "smlc_cdm_5_9"
+#PBS -o logs/cnn_dailymail.log
+#PBS -N "smlc_cdm"
 
 
 source $HOME/.zshrc
